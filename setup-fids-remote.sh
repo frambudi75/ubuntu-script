@@ -40,9 +40,24 @@ EOF
 systemctl --user daemon-reload
 systemctl --user enable --now x11vnc.service
 
-echo "=== [4/4] Matikan Screen Sleep & Auto-Lock ==="
+echo "=== [4/5] Matikan Screen Sleep, Auto-Lock & Notif Update ==="
 gsettings set org.gnome.desktop.session idle-delay 0 || true
 gsettings set org.gnome.desktop.screensaver lock-enabled false || true
+gsettings set com.ubuntu.update-notifier no-show-notifications true || true
+if [[ -f /etc/apt/apt.conf.d/20auto-upgrades ]]; then
+  sudo sed -i 's/APT::Periodic::Update-Package-Lists "1";/APT::Periodic::Update-Package-Lists "0";/' /etc/apt/apt.conf.d/20auto-upgrades
+fi
+
+echo "=== [5/5] Paksa Xorg (Matikan Wayland) & Buka Port UFW ==="
+GDM_CONF="/etc/gdm3/custom.conf"
+if [[ -f "$GDM_CONF" ]]; then
+  sudo sed -i -E "s/^#?\s*WaylandEnable\s*=.*/WaylandEnable=false/" "$GDM_CONF"
+fi
+if command -v ufw >/dev/null 2>&1 && sudo ufw status | grep -q "Status: active"; then
+  sudo ufw allow 22/tcp
+  sudo ufw allow 5900/tcp
+  sudo ufw allow 5901/tcp
+fi
 
 echo ""
 echo "Selesai!"
