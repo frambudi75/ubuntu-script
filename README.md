@@ -18,6 +18,10 @@ Kumpulan script `.sh` siap pakai untuk setup workstation **Ubuntu 24.04 LTS** (C
    - Mendukung Google Chrome (`/usr/bin/google-chrome`) maupun Chromium Snap (`/snap/bin/chromium`).
    - Opsi mengaktifkan Auto-Login GDM3 (`/etc/gdm3/custom.conf`).
 
+4. **`setup-fids-remote.sh`** *(Direkomendasikan untuk FIDS)*
+   - Menginstall `x11vnc` (mirror layar fisik `:0` di port `5900`, password `bagong`) dan `openssh-server`.
+   - Mematikan screen sleep (`idle-delay 0`) dan auto-lock screen agar layar FIDS tidak pernah mati/terkunci sendiri.
+
 ---
 
 ## Cara Pakai di Ubuntu

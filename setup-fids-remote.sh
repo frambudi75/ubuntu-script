@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Setup Remote FIDS (x11vnc mirror layar :0 + SSH + Anti-Sleep) untuk Ubuntu 24.04 LTS
+
+if [[ $EUID -eq 0 ]]; then
+  echo "Jangan jalankan script ini sebagai root. Jalankan sebagai user biasa."
+  exit 1
+fi
+
+echo "=== [1/4] Install x11vnc & OpenSSH Server ==="
+sudo apt-get update -y
+sudo apt-get install -y x11vnc openssh-server
+sudo systemctl enable --now ssh
+
+echo "=== [2/4] Konfigurasi Password x11vnc (default: bagong) ==="
+mkdir -p "$HOME/.vnc"
+if [[ ! -f "$HOME/.vnc/x11vnc.pass" ]]; then
+  x11vnc -storepasswd "bagong" "$HOME/.vnc/x11vnc.pass"
+  chmod 600 "$HOME/.vnc/x11vnc.pass"
+fi
+
+echo "=== [3/4] Membuat Systemd User Service x11vnc (Mirror Display :0, Port 5900) ==="
+mkdir -p "$HOME/.config/systemd/user"
+cat <<EOF > "$HOME/.config/systemd/user/x11vnc.service"
+[Unit]
+Description=x11vnc Mirror Display :0 untuk FIDS
+After=graphical-session.target
+
+[Service]
+Environment=DISPLAY=:0
+ExecStart=/usr/bin/x11vnc -display :0 -rfbport 5900 -rfbauth %h/.vnc/x11vnc.pass -forever -loop -noxdamage -repeat -shared
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=default.target
+EOF
+
+systemctl --user daemon-reload
+systemctl --user enable --now x11vnc.service
+
+echo "=== [4/4] Matikan Screen Sleep & Auto-Lock ==="
+gsettings set org.gnome.desktop.session idle-delay 0 || true
+gsettings set org.gnome.desktop.screensaver lock-enabled false || true
+
+echo ""
+echo "Selesai!"
+echo "- x11vnc aktif di port 5900 (mirror layar :0, password: bagong)"
+echo "- SSH aktif di port 22"
+echo "- Cek status x11vnc: systemctl --user status x11vnc.service"
