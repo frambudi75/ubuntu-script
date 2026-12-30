@@ -31,13 +31,16 @@ git clone https://github.com/vinceliuice/WhiteSur-wallpapers.git --depth=1 "$TMP
 "$TMP_DIR/WhiteSur-wallpapers/install-wallpapers.sh"
 
 echo "=== [5/6] Install Ekstensi GNOME (User Themes & Blur My Shell) ==="
-pip install --user gnome-extensions-cli || true
+pip install --user --break-system-packages gnome-extensions-cli || pip install --user gnome-extensions-cli || true
 ~/.local/bin/gext install user-theme@gnome-shell-extensions.gcampax.github.com || true
 ~/.local/bin/gext install blur-my-shell@aunetx || true
+gnome-extensions enable user-theme@gnome-shell-extensions.gcampax.github.com || true
+gnome-extensions enable blur-my-shell@aunetx || true
 
 echo "=== [6/6] Terapkan Pengaturan Dasar GNOME ==="
 gsettings set org.gnome.desktop.interface gtk-theme "WhiteSur-Light" || true
 gsettings set org.gnome.desktop.interface icon-theme "WhiteSur" || true
+gsettings set org.gnome.shell.extensions.user-theme name "WhiteSur-Light" || true
 gsettings set org.gnome.desktop.wm.preferences button-layout "close,minimize,maximize:" || true
 gsettings set org.gnome.shell.extensions.dash-to-dock dock-position "BOTTOM" || true
 gsettings set org.gnome.shell.extensions.dash-to-dock extend-height false || true
